@@ -489,6 +489,57 @@ select:focus-visible {
   margin-top: 12px;
 }
 
+.assignment-checkbox-form fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid #e8e8e1;
+  border-radius: 8px;
+}
+
+.assignment-checkbox-form legend {
+  padding: 0 5px;
+  color: #3c453e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.assignment-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #343c35;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.assignment-option input {
+  width: 15px;
+  min-height: 15px;
+  margin: 0;
+}
+
+.doctor-management-card {
+  grid-column: 1 / -1;
+}
+
+.doctor-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doctor-list-item {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #edf0e9;
+  border-radius: 9px;
+}
+
 .invite-code-panel {
   display: grid;
   gap: 8px;

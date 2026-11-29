@@ -3,6 +3,7 @@ import SignInPage from "./pages/SignInPage.jsx";
 import SignUpPage from "./pages/SignUpPage.jsx";
 import PlatformAdminPage from "./features/platform-admin/PlatformAdminPage.jsx";
 import HospitalAdminPage from "./features/hospital-admin/HospitalAdminPage.jsx";
+import DoctorPage from "./features/doctor/DoctorPage.jsx";
 import {
   getCurrentUser,
   signIn,
@@ -23,7 +24,12 @@ function App() {
       (membership) =>
         membership.role === "HOSPITAL_ADMIN" && membership.status === "ACTIVE",
     ) || false;
-  const isAdminDashboard = isPlatformAdmin || isHospitalAdmin;
+  const isDoctor =
+    currentUser?.hospitalMemberships?.some(
+      (membership) =>
+        membership.role === "DOCTOR" && membership.status === "ACTIVE",
+    ) || false;
+  const isAdminDashboard = isPlatformAdmin || isHospitalAdmin || isDoctor;
 
   useEffect(() => {
     let isMounted = true;
@@ -131,7 +137,9 @@ function App() {
             ? "Platform administration"
             : isHospitalAdmin
               ? "Hospital administration"
-              : "A good place to get started"}
+              : isDoctor
+                ? "Doctor portal"
+                : "A good place to get started"}
         </span>
       </header>
 
@@ -164,6 +172,13 @@ function App() {
           />
         ) : isHospitalAdmin ? (
           <HospitalAdminPage
+            currentUser={currentUser}
+            notice={notice}
+            noticeIsError={noticeIsError}
+            onSignOut={handleSignOut}
+          />
+        ) : isDoctor ? (
+          <DoctorPage
             currentUser={currentUser}
             notice={notice}
             noticeIsError={noticeIsError}

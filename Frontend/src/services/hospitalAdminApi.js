@@ -73,6 +73,38 @@ export function revokeStaffInvitation(hospitalId, invitationId) {
   );
 }
 
+export function listHospitalDoctors(hospitalId) {
+  return apiRequest(`/api/hospital-admin/hospitals/${hospitalId}/doctors`);
+}
+
+export function saveHospitalDoctorProfile(hospitalId, doctorUserId, profile) {
+  return sendJson(
+    `/api/hospital-admin/hospitals/${hospitalId}/doctors/${doctorUserId}/profile`,
+    "PUT",
+    profile,
+  );
+}
+
+export function saveDoctorAssignments(
+  hospitalId,
+  doctorUserId,
+  assignments,
+) {
+  return sendJson(
+    `/api/hospital-admin/hospitals/${hospitalId}/doctors/${doctorUserId}/assignments`,
+    "PUT",
+    assignments,
+  );
+}
+
+export function getMyDoctorProfile() {
+  return apiRequest("/api/doctor/profile");
+}
+
+export function saveMyDoctorProfile(profile) {
+  return sendJson("/api/doctor/profile", "PUT", profile);
+}
+
 export function acceptStaffInvitation(inviteCode) {
   return sendJson("/api/invitations/accept", "POST", { inviteCode });
 }

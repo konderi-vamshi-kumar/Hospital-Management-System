@@ -11,6 +11,7 @@ import {
   updateHospitalBranch,
   updateHospitalDepartment,
 } from "../../services/hospitalAdminApi.js";
+import HospitalDoctorsPanel from "./HospitalDoctorsPanel.jsx";
 
 function StatusBadge({ status }) {
   return (
@@ -542,6 +543,12 @@ function HospitalAdminPage({
                 <p className="platform-empty">No departments added.</p>
               )}
             </section>
+
+            <HospitalDoctorsPanel
+              hospitalId={selectedHospitalId}
+              branches={branches}
+              departments={departments}
+            />
 
             <section className="platform-card">
               <h3>Invite hospital staff</h3>

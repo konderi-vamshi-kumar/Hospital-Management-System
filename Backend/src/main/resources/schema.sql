@@ -37,6 +37,10 @@ CREATE INDEX IF NOT EXISTS idx_hospital_memberships_user
 CREATE INDEX IF NOT EXISTS idx_hospital_memberships_hospital
     ON hospital_memberships (hospital_id, status);
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_doctor_membership_single_hospital
+    ON hospital_memberships (user_id)
+    WHERE role = 'DOCTOR';
+
 CREATE TABLE IF NOT EXISTS branches (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     hospital_id INTEGER NOT NULL REFERENCES hospitals(id) ON DELETE CASCADE,
@@ -80,3 +84,35 @@ CREATE TABLE IF NOT EXISTS staff_invitations (
 
 CREATE INDEX IF NOT EXISTS idx_staff_invitations_hospital
     ON staff_invitations (hospital_id, status, expires_at);
+
+CREATE TABLE IF NOT EXISTS doctor_profiles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    membership_id INTEGER NOT NULL UNIQUE
+        REFERENCES hospital_memberships(id) ON DELETE CASCADE,
+    full_name TEXT NOT NULL,
+    phone TEXT,
+    qualifications TEXT NOT NULL,
+    medical_registration_number TEXT NOT NULL,
+    bio TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS doctor_branch_assignments (
+    doctor_profile_id INTEGER NOT NULL REFERENCES doctor_profiles(id) ON DELETE CASCADE,
+    branch_id INTEGER NOT NULL REFERENCES branches(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (doctor_profile_id, branch_id)
+);
+
+CREATE TABLE IF NOT EXISTS doctor_department_assignments (
+    doctor_profile_id INTEGER NOT NULL REFERENCES doctor_profiles(id) ON DELETE CASCADE,
+    department_id INTEGER NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (doctor_profile_id, department_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_doctor_branch_assignments_branch
+    ON doctor_branch_assignments (branch_id);
+CREATE INDEX IF NOT EXISTS idx_doctor_department_assignments_department
+    ON doctor_department_assignments (department_id);

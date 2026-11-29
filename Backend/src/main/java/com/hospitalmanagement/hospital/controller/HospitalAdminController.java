@@ -6,6 +6,11 @@ import com.hospitalmanagement.branch.dto.BranchUpdateRequest;
 import com.hospitalmanagement.department.dto.DepartmentCreateRequest;
 import com.hospitalmanagement.department.dto.DepartmentResponse;
 import com.hospitalmanagement.department.dto.DepartmentUpdateRequest;
+import com.hospitalmanagement.doctor.dto.DoctorAssignmentsUpdateRequest;
+import com.hospitalmanagement.doctor.dto.DoctorProfileResponse;
+import com.hospitalmanagement.doctor.dto.DoctorProfileUpdateRequest;
+import com.hospitalmanagement.doctor.dto.HospitalDoctorResponse;
+import com.hospitalmanagement.doctor.service.DoctorProfileService;
 import com.hospitalmanagement.hospital.dto.HospitalResponse;
 import com.hospitalmanagement.hospital.service.PlatformHospitalService;
 import com.hospitalmanagement.membership.dto.StaffInvitationCreateRequest;
@@ -36,15 +41,18 @@ public class HospitalAdminController {
     private final HospitalAdminService hospitalAdminService;
     private final PlatformHospitalService platformHospitalService;
     private final StaffInvitationService staffInvitationService;
+    private final DoctorProfileService doctorProfileService;
 
     public HospitalAdminController(
             HospitalAdminService hospitalAdminService,
             PlatformHospitalService platformHospitalService,
-            StaffInvitationService staffInvitationService
+            StaffInvitationService staffInvitationService,
+            DoctorProfileService doctorProfileService
     ) {
         this.hospitalAdminService = hospitalAdminService;
         this.platformHospitalService = platformHospitalService;
         this.staffInvitationService = staffInvitationService;
+        this.doctorProfileService = doctorProfileService;
     }
 
     @GetMapping("/hospitals")
@@ -77,6 +85,32 @@ public class HospitalAdminController {
             @Valid @RequestBody BranchUpdateRequest request
     ) {
         return platformHospitalService.updateBranch(hospitalId, branchId, request);
+    }
+
+    @GetMapping("/hospitals/{hospitalId}/doctors")
+    @PreAuthorize("@hospitalAccessService.isHospitalAdmin(authentication.name, #hospitalId)")
+    public List<HospitalDoctorResponse> listDoctors(@PathVariable long hospitalId) {
+        return doctorProfileService.listDoctors(hospitalId);
+    }
+
+    @PutMapping("/hospitals/{hospitalId}/doctors/{doctorUserId}/profile")
+    @PreAuthorize("@hospitalAccessService.isHospitalAdmin(authentication.name, #hospitalId)")
+    public DoctorProfileResponse saveDoctorProfile(
+            @PathVariable long hospitalId,
+            @PathVariable long doctorUserId,
+            @Valid @RequestBody DoctorProfileUpdateRequest request
+    ) {
+        return doctorProfileService.saveDoctorProfile(hospitalId, doctorUserId, request);
+    }
+
+    @PutMapping("/hospitals/{hospitalId}/doctors/{doctorUserId}/assignments")
+    @PreAuthorize("@hospitalAccessService.isHospitalAdmin(authentication.name, #hospitalId)")
+    public DoctorProfileResponse updateDoctorAssignments(
+            @PathVariable long hospitalId,
+            @PathVariable long doctorUserId,
+            @Valid @RequestBody DoctorAssignmentsUpdateRequest request
+    ) {
+        return doctorProfileService.updateAssignments(hospitalId, doctorUserId, request);
     }
 
     @GetMapping("/hospitals/{hospitalId}/departments")

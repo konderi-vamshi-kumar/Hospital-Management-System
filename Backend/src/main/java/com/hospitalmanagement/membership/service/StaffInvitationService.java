@@ -129,6 +129,15 @@ public class StaffInvitationService {
                 .orElseThrow(() -> new ResourceConflictException(
                         "This invitation belongs to an inactive hospital."
                 ));
+        if (invitation.role().equals("DOCTOR")
+                && userRepository.hasDoctorMembershipForAnotherHospital(
+                        user.id(),
+                        invitation.hospitalId()
+                )) {
+            throw new ResourceConflictException(
+                    "A doctor account can belong to only one hospital."
+            );
+        }
         if (!invitationRepository.markAccepted(invitation.id(), user.id())) {
             throw new ResourceConflictException(
                     "This staff invitation has expired or has already been used."

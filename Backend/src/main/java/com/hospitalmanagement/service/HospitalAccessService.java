@@ -50,4 +50,27 @@ public class HospitalAccessService {
                 .filter(user -> userRepository.hasActiveHospitalAdminMembership(user.id()))
                 .isPresent();
     }
+
+    public boolean hasActiveDoctorMembership(String username) {
+        return userRepository.findByUsername(username)
+                .filter(user -> userRepository.hasActiveDoctorMembership(user.id()))
+                .isPresent();
+    }
+
+    public boolean isDoctorForHospital(String username, long hospitalId) {
+        return userRepository.findByUsername(username)
+                .filter(user -> isDoctorMembershipActive(user.id(), hospitalId))
+                .isPresent();
+    }
+
+    private boolean isDoctorMembershipActive(long userId, long hospitalId) {
+        return hospitalRepository.findById(hospitalId)
+                .filter(hospital -> hospital.status().equals("ACTIVE"))
+                .isPresent()
+                && userRepository.hasActiveHospitalMembership(
+                        userId,
+                        hospitalId,
+                        "DOCTOR"
+                );
+    }
 }

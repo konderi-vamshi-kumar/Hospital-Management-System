@@ -240,6 +240,31 @@ administration workspace. Staff can create, edit, activate, or deactivate
 branches and departments only within their assigned active hospital. Other
 hospital IDs return **403 Forbidden**.
 
+## Doctor profiles and assignments
+
+A doctor must first accept a `DOCTOR` invitation. Doctor accounts are limited
+to one hospital, and the database enforces that constraint. The doctor and
+their hospital administrator can both create or update the profile. Hospital
+administrators control assignments to active branches and departments in
+their hospital. A doctor can be assigned to multiple branches and departments.
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/doctor/profile` | View the signed-in doctor's profile and assignments |
+| `PUT` | `/api/doctor/profile` | Create or update the signed-in doctor's profile |
+| `GET` | `/api/hospital-admin/hospitals/{hospitalId}/doctors` | List active doctors and their profiles |
+| `PUT` | `/api/hospital-admin/hospitals/{hospitalId}/doctors/{doctorUserId}/profile` | Create or update a doctor's profile |
+| `PUT` | `/api/hospital-admin/hospitals/{hospitalId}/doctors/{doctorUserId}/assignments` | Replace branch and department assignments |
+
+Profile details include full name, qualifications, medical registration
+number, optional phone number, and optional bio. Branch and department IDs are
+validated against the hospital and must be active. A profile is required
+before the hospital admin can assign locations or departments.
+
+The doctor portal currently shows the profile and assignments. Doctor
+appointment lists will be connected after roster and appointment booking are
+implemented in later phases.
+
 ## Where to find things
 
 - `src/main/java/.../controller`: receives authentication, platform, and hospital-admin requests.
@@ -253,13 +278,15 @@ hospital IDs return **403 Forbidden**.
 - `src/main/java/.../branch`: branch records and database access.
 - `src/main/java/.../department`: department records and database access.
 - `src/main/java/.../membership`: hospital memberships and one-time staff invitations.
-- `src/main/resources/schema.sql`: creates identity, role, hospital, branch, department, membership, and invitation tables.
-- `src/test/java/...`: checks authentication, onboarding, tenant access, and invitations.
+- `src/main/java/.../doctor`: doctor profiles, membership-scoped endpoints, and assignments.
+- `src/main/resources/schema.sql`: creates identity, role, hospital, branch, department, membership, invitation, and doctor tables.
+- `src/test/java/...`: checks authentication, onboarding, tenant access, invitations, and doctor profiles.
 - `postman`: ready-to-import Postman collection.
 
 SQLite stores a BCrypt password hash, not the original password. Sessions use
 HTTP-only cookies, and state-changing requests require a CSRF token. Phase 1
 provides authentication and role foundations. Phase 2 implements super-admin
 onboarding. Phase 3 adds hospital-admin branch/department management and
-hospital-scoped staff invitations. Doctor profiles, rosters, patient
-appointment booking, and appointment workflows are planned for later phases.
+hospital-scoped staff invitations. Phase 4 adds doctor profiles and
+branch/department assignments. Rosters, patient appointment booking, and
+appointment workflows are planned for later phases.

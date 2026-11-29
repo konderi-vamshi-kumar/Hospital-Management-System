@@ -124,6 +124,37 @@ public class UserRepository {
         return membershipCount != null && membershipCount > 0;
     }
 
+    public boolean hasActiveDoctorMembership(long userId) {
+        Integer membershipCount = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM hospital_memberships memberships
+                JOIN hospitals ON hospitals.id = memberships.hospital_id
+                WHERE memberships.user_id = ?
+                  AND memberships.role = 'DOCTOR'
+                  AND memberships.status = 'ACTIVE'
+                  AND hospitals.status = 'ACTIVE'
+                """,
+                Integer.class,
+                userId
+        );
+        return membershipCount != null && membershipCount > 0;
+    }
+
+    public boolean hasDoctorMembershipForAnotherHospital(long userId, long hospitalId) {
+        Integer membershipCount = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM hospital_memberships
+                WHERE user_id = ? AND role = 'DOCTOR' AND hospital_id != ?
+                """,
+                Integer.class,
+                userId,
+                hospitalId
+        );
+        return membershipCount != null && membershipCount > 0;
+    }
+
     public void activateHospitalMembership(long userId, long hospitalId, String role) {
         jdbcTemplate.update(
                 """

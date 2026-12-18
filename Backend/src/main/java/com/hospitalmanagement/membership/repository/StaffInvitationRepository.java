@@ -1,6 +1,8 @@
 package com.hospitalmanagement.membership.repository;
 
 import com.hospitalmanagement.membership.model.StaffInvitation;
+import com.hospitalmanagement.util.UtcTimestamp;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,7 +18,7 @@ public class StaffInvitationRepository {
             role,
             CASE
                 WHEN status = 'PENDING'
-                     AND expires_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                     AND expires_at <= ?
                 THEN 'EXPIRED'
                 ELSE status
             END AS status,
@@ -51,17 +53,15 @@ public class StaffInvitationRepository {
                 INSERT INTO staff_invitations (
                     hospital_id, role, token_hash, invited_by_user_id, expires_at
                 )
-                VALUES (
-                    ?, ?, ?, ?,
-                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+7 days')
-                )
+                VALUES (?, ?, ?, ?, ?)
                 RETURNING id, hospital_id, role, status, created_at, expires_at
                 """,
                 INVITATION_ROW_MAPPER,
                 hospitalId,
                 role,
                 tokenHash,
-                invitedByUserId
+                invitedByUserId,
+                UtcTimestamp.after(Duration.ofDays(7))
         ).stream().findFirst().orElseThrow(() ->
                 new IllegalStateException("The staff invitation could not be created."));
     }
@@ -74,6 +74,7 @@ public class StaffInvitationRepository {
                 ORDER BY created_at DESC, id DESC
                 """,
                 INVITATION_ROW_MAPPER,
+                UtcTimestamp.now(),
                 hospitalId
         );
     }
@@ -85,6 +86,7 @@ public class StaffInvitationRepository {
                 WHERE token_hash = ?
                 """,
                 INVITATION_ROW_MAPPER,
+                UtcTimestamp.now(),
                 tokenHash
         ).stream().findFirst();
     }
@@ -99,28 +101,33 @@ public class StaffInvitationRepository {
                 WHERE id = ? AND hospital_id = ?
                 """,
                 INVITATION_ROW_MAPPER,
+                UtcTimestamp.now(),
                 invitationId,
                 hospitalId
         ).stream().findFirst();
     }
 
     public boolean markAccepted(long invitationId, long acceptedByUserId) {
+        String now = UtcTimestamp.now();
         return jdbcTemplate.update(
                 """
                 UPDATE staff_invitations
                 SET status = 'ACCEPTED',
                     accepted_by_user_id = ?,
-                    accepted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                    accepted_at = ?
                 WHERE id = ?
                   AND status = 'PENDING'
-                  AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                  AND expires_at > ?
                 """,
                 acceptedByUserId,
-                invitationId
+                now,
+                invitationId,
+                now
         ) == 1;
     }
 
     public boolean revoke(long invitationId, long hospitalId) {
+        String now = UtcTimestamp.now();
         return jdbcTemplate.update(
                 """
                 UPDATE staff_invitations
@@ -128,10 +135,11 @@ public class StaffInvitationRepository {
                 WHERE id = ?
                   AND hospital_id = ?
                   AND status = 'PENDING'
-                  AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                  AND expires_at > ?
                 """,
                 invitationId,
-                hospitalId
+                hospitalId,
+                now
         ) == 1;
     }
 }

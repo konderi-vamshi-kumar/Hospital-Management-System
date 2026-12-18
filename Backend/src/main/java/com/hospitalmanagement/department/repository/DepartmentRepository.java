@@ -32,7 +32,7 @@ public class DepartmentRepository {
                 SELECT id, hospital_id, name, description, status, created_at
                 FROM departments
                 WHERE hospital_id = ?
-                ORDER BY name COLLATE NOCASE, id
+                ORDER BY lower(name), id
                 """,
                 DEPARTMENT_ROW_MAPPER,
                 hospitalId
@@ -57,7 +57,7 @@ public class DepartmentRepository {
                 """
                 INSERT INTO departments (hospital_id, name, description)
                 VALUES (?, ?, ?)
-                ON CONFLICT (hospital_id, name) DO NOTHING
+                ON CONFLICT DO NOTHING
                 RETURNING id, hospital_id, name, description, status, created_at
                 """,
                 DEPARTMENT_ROW_MAPPER,
@@ -83,7 +83,7 @@ public class DepartmentRepository {
                       SELECT 1
                       FROM departments existing
                       WHERE existing.hospital_id = ?
-                        AND existing.name = ? COLLATE NOCASE
+                        AND lower(existing.name) = lower(?)
                         AND existing.id != ?
                   )
                 RETURNING id, hospital_id, name, description, status, created_at

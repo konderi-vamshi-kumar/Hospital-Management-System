@@ -18,7 +18,7 @@ public class UserRepository {
 
     public boolean existsByUsername(String username) {
         Integer userCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM users WHERE username = ? COLLATE NOCASE",
+                "SELECT COUNT(*) FROM users WHERE lower(username) = lower(?)",
                 Integer.class,
                 username
         );
@@ -39,7 +39,7 @@ public class UserRepository {
                 """
                 SELECT id, username, password_hash, created_at
                 FROM users
-                WHERE username = ? COLLATE NOCASE
+                WHERE lower(username) = lower(?)
                 """,
                 (resultSet, rowNumber) -> new User(
                         resultSet.getLong("id"),
@@ -171,7 +171,11 @@ public class UserRepository {
 
     public void insertGlobalRole(long userId, String role) {
         jdbcTemplate.update(
-                "INSERT OR IGNORE INTO user_roles (user_id, role) VALUES (?, ?)",
+                """
+                INSERT INTO user_roles (user_id, role)
+                VALUES (?, ?)
+                ON CONFLICT (user_id, role) DO NOTHING
+                """,
                 userId,
                 role
         );

@@ -2,18 +2,24 @@ services:
   - type: web
     name: hospital-management-demo
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /v1/discharges
-    disk:
-      name: hospital-management-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
+      - key: DATABASE_DRIVER
+        value: org.postgresql.Driver
+      - key: DATABASE_SCHEMA
+        value: classpath:schema-postgresql.sql
+      - key: DATABASE_CONNECTION_INIT_SQL
+        value: SELECT 1
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:sqlite:/var/data/hospital-management.db
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
       - key: SESSION_COOKIE_SECURE
         value: "true"
       - key: SUPER_ADMIN_USERNAME

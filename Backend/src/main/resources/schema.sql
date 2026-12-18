@@ -12,8 +12,12 @@ CREATE TABLE IF NOT EXISTS user_roles (
     PRIMARY KEY (user_id, role)
 );
 
-INSERT OR IGNORE INTO user_roles (user_id, role)
-SELECT id, 'PATIENT' FROM users;
+INSERT INTO user_roles (user_id, role)
+SELECT users.id, 'PATIENT'
+FROM users
+WHERE NOT EXISTS (
+    SELECT 1 FROM user_roles WHERE user_roles.user_id = users.id AND role = 'PATIENT'
+);
 
 CREATE TABLE IF NOT EXISTS hospitals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +137,7 @@ CREATE TABLE IF NOT EXISTS demo_discharge_records (
     CHECK (discharge_date >= admission_date)
 );
 
-INSERT OR IGNORE INTO demo_discharge_records (
+INSERT INTO demo_discharge_records (
     ipid, patient_name, admission_date, discharge_date, diagnosis,
     discharge_summary, medications, follow_up_instructions
 ) VALUES (
@@ -145,9 +149,9 @@ INSERT OR IGNORE INTO demo_discharge_records (
     'Synthetic demonstration record. The patient improved with oral fluids and was discharged in stable condition.',
     'Demo only: oral rehydration solution as directed.',
     'Demo only: schedule a fictional follow-up in one week.'
-);
+) ON CONFLICT (ipid) DO NOTHING;
 
-INSERT OR IGNORE INTO demo_discharge_records (
+INSERT INTO demo_discharge_records (
     ipid, patient_name, admission_date, discharge_date, diagnosis,
     discharge_summary, medications, follow_up_instructions
 ) VALUES (
@@ -159,4 +163,4 @@ INSERT OR IGNORE INTO demo_discharge_records (
     'Synthetic demonstration record. Symptoms improved with supportive care; discharged in stable condition.',
     'Demo only: supportive care; no real prescription.',
     'Demo only: fictional follow-up if symptoms persist.'
-);
+) ON CONFLICT (ipid) DO NOTHING;

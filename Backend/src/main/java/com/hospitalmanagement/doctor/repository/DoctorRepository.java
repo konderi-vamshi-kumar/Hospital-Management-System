@@ -3,6 +3,7 @@ package com.hospitalmanagement.doctor.repository;
 import com.hospitalmanagement.doctor.model.DoctorAssignment;
 import com.hospitalmanagement.doctor.model.DoctorMembership;
 import com.hospitalmanagement.doctor.model.DoctorProfile;
+import com.hospitalmanagement.util.UtcTimestamp;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -112,7 +113,7 @@ public class DoctorRepository {
                 WHERE memberships.hospital_id = ?
                   AND memberships.role = 'DOCTOR'
                   AND memberships.status = 'ACTIVE'
-                ORDER BY users.username COLLATE NOCASE, users.id
+                ORDER BY lower(users.username), users.id
                 """,
                 MEMBERSHIP_ROW_MAPPER,
                 hospitalId
@@ -154,7 +155,7 @@ public class DoctorRepository {
                     qualifications = excluded.qualifications,
                     medical_registration_number = excluded.medical_registration_number,
                     bio = excluded.bio,
-                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                    updated_at = ?
                 RETURNING id, membership_id, full_name, phone, qualifications,
                           medical_registration_number, bio, created_at, updated_at
                 """,
@@ -164,7 +165,8 @@ public class DoctorRepository {
                 phone,
                 qualifications,
                 medicalRegistrationNumber,
-                bio
+                bio,
+                UtcTimestamp.now()
         ).stream().findFirst().orElseThrow(() ->
                 new IllegalStateException("The doctor profile could not be saved."));
     }
@@ -176,7 +178,7 @@ public class DoctorRepository {
                 FROM doctor_branch_assignments assignments
                 JOIN branches ON branches.id = assignments.branch_id
                 WHERE assignments.doctor_profile_id = ?
-                ORDER BY branches.name COLLATE NOCASE, branches.id
+                ORDER BY lower(branches.name), branches.id
                 """,
                 ASSIGNMENT_ROW_MAPPER,
                 profileId
@@ -190,7 +192,7 @@ public class DoctorRepository {
                 FROM doctor_department_assignments assignments
                 JOIN departments ON departments.id = assignments.department_id
                 WHERE assignments.doctor_profile_id = ?
-                ORDER BY departments.name COLLATE NOCASE, departments.id
+                ORDER BY lower(departments.name), departments.id
                 """,
                 ASSIGNMENT_ROW_MAPPER,
                 profileId

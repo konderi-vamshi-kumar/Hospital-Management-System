@@ -38,7 +38,7 @@ public class HospitalMembershipRepository {
                 JOIN users ON users.id = memberships.user_id
                 WHERE memberships.hospital_id = ?
                   AND memberships.role = 'HOSPITAL_ADMIN'
-                ORDER BY users.username COLLATE NOCASE, users.id
+                ORDER BY lower(users.username), users.id
                 """,
                 ADMIN_ROW_MAPPER,
                 hospitalId

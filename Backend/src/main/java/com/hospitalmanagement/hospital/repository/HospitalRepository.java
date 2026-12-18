@@ -29,7 +29,7 @@ public class HospitalRepository {
                 """
                 SELECT id, name, status, created_at
                 FROM hospitals
-                ORDER BY name COLLATE NOCASE, id
+                ORDER BY lower(name), id
                 """,
                 HOSPITAL_ROW_MAPPER
         );
@@ -58,7 +58,7 @@ public class HospitalRepository {
                   AND memberships.role = 'HOSPITAL_ADMIN'
                   AND memberships.status = 'ACTIVE'
                   AND hospitals.status = 'ACTIVE'
-                ORDER BY hospitals.name COLLATE NOCASE, hospitals.id
+                ORDER BY lower(hospitals.name), hospitals.id
                 """,
                 HOSPITAL_ROW_MAPPER,
                 userId

@@ -2,6 +2,7 @@ package com.hospitalmanagement.discharge.repository;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,16 @@ public class DischargeRecordSchemaMigration implements ApplicationRunner {
     }
 
     public void migrate() {
+        boolean isSqlite = Boolean.TRUE.equals(jdbcTemplate.execute(
+                (ConnectionCallback<Boolean>) connection ->
+                        "SQLite".equalsIgnoreCase(
+                                connection.getMetaData().getDatabaseProductName()
+                        )
+        ));
+        if (!isSqlite) {
+            return;
+        }
+
         boolean hasCustomFieldsColumn = jdbcTemplate.query(
                 "PRAGMA table_info(demo_discharge_records)",
                 resultSet -> {

@@ -1,8 +1,10 @@
 # Hospital Management System API
 
 This is the Java backend for the React app in `../Frontend`. It uses Spring
-Boot, Spring Security, and SQLite. Patients and staff sign in through the same
-authentication API; the signed-in role determines which features are shown.
+Boot and Spring Security. Local development defaults to SQLite; the free
+Render deployment uses PostgreSQL hosted by Supabase. Patients and staff sign
+in through the same authentication API; the signed-in role determines which
+features are shown.
 
 ## What you need
 
@@ -268,7 +270,7 @@ implemented in later phases.
 ## Discharge API demo
 
 The discharge API is a public, read-only demo API backed by the
-`demo_discharge_records` SQLite table. It starts with two synthetic records
+`demo_discharge_records` table. It starts with two synthetic records
 (`DEMO-IPID-001` and `DEMO-IPID-002`). The platform super admin can add and edit
 these records from the **Discharge API demo records** section in the
 platform dashboard. That management screen requires normal sign-in and
@@ -326,28 +328,41 @@ An agent backend can call the deployed URL with a normal HTTP GET request;
 these read-only calls do not need a session cookie or CSRF token.
 
 Local URLs are not public internet URLs. To make the API publicly reachable,
-deploy the backend to a public HTTPS hosting service and configure durable
-storage for its SQLite database. The deployed base URL will replace
+deploy the backend to a public HTTPS hosting service and configure a durable
+database for its records. The deployed base URL will replace
 `http://localhost:8080`; use that host's HTTPS address, not a private `10.x.x.x`
 address. The current public API is intentionally unauthenticated for synthetic
 demo data only. Do not expose real clinical data this way.
 
 ### Deploy this demo to Render
 
-The repository includes a Render Blueprint and a Dockerfile that build and
-serve the frontend and backend on the same origin. This keeps the signed-in
-admin editor working without cross-origin cookie configuration. The Blueprint
-attaches a 1 GB persistent disk for SQLite; Render requires a paid web-service
-plan for persistent disks, so this setup is not a free, ephemeral deployment.
+The repository includes a Render Blueprint and Dockerfile that build and serve
+the frontend and backend on the same origin. The free setup uses Render's
+free web service and a PostgreSQL database on Supabase; local development
+continues to use SQLite.
 
-1. Push the repository to GitHub.
-2. In Render, create a **Blueprint** and select this repository. Render reads
+1. Create a Supabase project on its free plan. In the project's database
+   connection settings, select the **Session pooler** and note its host,
+   port, database name, username, and your database password. Keep the
+   password private. Supabase's direct connection may require IPv6, so use
+   the session pooler for Render.
+2. Push the repository to GitHub.
+3. In Render, create a **Blueprint** and select this repository. Render reads
    the root `render.yaml` and deploys the service.
-3. Enter a `SUPER_ADMIN_USERNAME` and a unique
-   `SUPER_ADMIN_PASSWORD` when prompted. Keep these private.
-4. After deployment, open the service's HTTPS URL, sign in with that
-   super-admin account, and edit the records in **Discharge API demo records**.
-5. Give your friend these URLs, replacing `<service-host>` with the HTTPS host
+4. When Render prompts for the database settings, enter:
+   - `SPRING_DATASOURCE_URL`:
+     `jdbc:postgresql://<pooler-host>:<port>/<database>?sslmode=require`
+   - `SPRING_DATASOURCE_USERNAME`: the session-pooler username shown by
+     Supabase (often `postgres.<project-ref>`)
+   - `SPRING_DATASOURCE_PASSWORD`: the Supabase database password
+   - `SUPER_ADMIN_USERNAME` and a unique `SUPER_ADMIN_PASSWORD`
+
+   Enter each value in Render's environment-variable prompt; do not commit
+   credentials to GitHub or put them in the source files. The app creates its
+   tables and the two synthetic records in Supabase at startup.
+5. After deployment, open the service's HTTPS URL, sign in with the
+   super-admin account, and edit records in **Discharge API demo records**.
+6. Give your friend these URLs, replacing `<service-host>` with the HTTPS host
    shown by Render:
 
    ```text
@@ -355,8 +370,12 @@ plan for persistent disks, so this setup is not a free, ephemeral deployment.
    https://<service-host>/v1/discharges/DEMO-IPID-001
    ```
 
-The Render setup publishes only the synthetic demo table through the public
-API. Do not enter real patient information.
+Render's free web service can sleep after inactivity, so the first request
+after a quiet period may take longer. Supabase's free projects can also pause
+after inactivity and have storage/usage limits; check the current provider
+limits and resume the project in Supabase if needed. The Render setup publishes
+only the synthetic demo table through the public API. Do not enter real
+patient information.
 
 ## Where to find things
 
@@ -372,7 +391,8 @@ API. Do not enter real patient information.
 - `src/main/java/.../department`: department records and database access.
 - `src/main/java/.../membership`: hospital memberships and one-time staff invitations.
 - `src/main/java/.../doctor`: doctor profiles, membership-scoped endpoints, and assignments.
-- `src/main/resources/schema.sql`: creates identity, role, hospital, branch, department, membership, invitation, doctor, and demo discharge tables.
+- `src/main/resources/schema.sql`: creates the local SQLite tables and synthetic discharge records.
+- `src/main/resources/schema-postgresql.sql`: creates the PostgreSQL tables used by the Render deployment.
 - `src/main/java/.../discharge`: synthetic discharge demo records and public read APIs.
 - `src/test/java/...`: checks authentication, onboarding, tenant access, invitations, and doctor profiles.
 - `postman`: ready-to-import Postman collection.

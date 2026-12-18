@@ -33,7 +33,7 @@ public class BranchRepository {
                 SELECT id, hospital_id, name, address, phone, status, created_at
                 FROM branches
                 WHERE hospital_id = ?
-                ORDER BY name COLLATE NOCASE, id
+                ORDER BY lower(name), id
                 """,
                 BRANCH_ROW_MAPPER,
                 hospitalId
@@ -63,7 +63,7 @@ public class BranchRepository {
                 """
                 INSERT INTO branches (hospital_id, name, address, phone)
                 VALUES (?, ?, ?, ?)
-                ON CONFLICT (hospital_id, name) DO NOTHING
+                ON CONFLICT DO NOTHING
                 RETURNING id, hospital_id, name, address, phone, status, created_at
                 """,
                 BRANCH_ROW_MAPPER,
@@ -91,7 +91,7 @@ public class BranchRepository {
                       SELECT 1
                       FROM branches existing
                       WHERE existing.hospital_id = ?
-                        AND existing.name = ? COLLATE NOCASE
+                        AND lower(existing.name) = lower(?)
                         AND existing.id != ?
                   )
                 RETURNING id, hospital_id, name, address, phone, status, created_at

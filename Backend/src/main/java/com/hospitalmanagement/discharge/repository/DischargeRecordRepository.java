@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hospitalmanagement.discharge.model.DischargeRecord;
+import com.hospitalmanagement.util.UtcTimestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,7 +47,7 @@ public class DischargeRecordRepository {
                 """
                 SELECT %s
                 FROM demo_discharge_records
-                ORDER BY discharge_date DESC, ipid COLLATE NOCASE
+                ORDER BY discharge_date DESC, lower(ipid)
                 LIMIT ? OFFSET ?
                 """.formatted(COLUMNS),
                 rowMapper,
@@ -57,7 +58,8 @@ public class DischargeRecordRepository {
 
     public Optional<DischargeRecord> findByIpid(String ipid) {
         return jdbcTemplate.query(
-                "SELECT " + COLUMNS + " FROM demo_discharge_records WHERE ipid = ?",
+                "SELECT " + COLUMNS
+                        + " FROM demo_discharge_records WHERE lower(ipid) = lower(?)",
                 rowMapper,
                 ipid
         ).stream().findFirst();
@@ -71,7 +73,7 @@ public class DischargeRecordRepository {
                     discharge_summary, medications, follow_up_instructions,
                     custom_fields
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (ipid) DO NOTHING
+                ON CONFLICT DO NOTHING
                 RETURNING %s
                 """.formatted(COLUMNS),
                 rowMapper,
@@ -94,8 +96,8 @@ public class DischargeRecordRepository {
                 SET patient_name = ?, admission_date = ?, discharge_date = ?,
                     diagnosis = ?, discharge_summary = ?, medications = ?,
                     follow_up_instructions = ?, custom_fields = ?,
-                    updated_at = strftime('%%Y-%%m-%%dT%%H:%%M:%%fZ', 'now')
-                WHERE ipid = ?
+                    updated_at = ?
+                WHERE lower(ipid) = lower(?)
                 RETURNING %s
                 """.formatted(COLUMNS),
                 rowMapper,
@@ -107,6 +109,7 @@ public class DischargeRecordRepository {
                 record.medications(),
                 record.followUpInstructions(),
                 writeCustomFields(record.customFields()),
+                UtcTimestamp.now(),
                 ipid
         ).stream().findFirst();
     }

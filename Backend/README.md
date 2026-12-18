@@ -265,6 +265,99 @@ The doctor portal currently shows the profile and assignments. Doctor
 appointment lists will be connected after roster and appointment booking are
 implemented in later phases.
 
+## Discharge API demo
+
+The discharge API is a public, read-only demo API backed by the
+`demo_discharge_records` SQLite table. It starts with two synthetic records
+(`DEMO-IPID-001` and `DEMO-IPID-002`). The platform super admin can add and edit
+these records from the **Discharge API demo records** section in the
+platform dashboard. That management screen requires normal sign-in and
+super-admin access; the public GET endpoints do not require a login.
+
+**Only synthetic test data belongs in these records.** Anyone who can reach
+the public endpoints can read every record stored in this demo table. Do not
+enter real patient information or connect this demo table to a hospital
+clinical system.
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/v1/discharges?limit=25&offset=0` | List demo discharge records; `limit` is 1–100 |
+| `GET` | `/v1/discharges/{IPID}` | Retrieve a demo record by its IPID |
+| `GET`, `POST` | `/api/platform/discharges` | Super-admin list or add demo records |
+| `PUT` | `/api/platform/discharges/{IPID}` | Super-admin edit a demo record |
+
+The public list response is a JSON array, ordered by discharge date (newest
+first). Each record contains `ipid`, `patientName`, `admissionDate`,
+`dischargeDate`, `diagnosis`, `dischargeSummary`, `medications`,
+`followUpInstructions`, `customFields`, and `updatedAt`. Dates use
+`YYYY-MM-DD`. `customFields` is an object of optional string key/value pairs,
+for example `"customFields": {"contactNumber": "DEMO-555-0101", "ward": "North"}`.
+The UI lets a super admin add, edit, or remove up to 25 custom fields per
+record. Names must be unique and values are limited to 2,000 characters.
+Existing databases receive the `custom_fields` JSON-text column automatically.
+
+To try the public endpoints locally, start the backend and use:
+
+```text
+http://localhost:8080/v1/discharges?limit=25&offset=0
+http://localhost:8080/v1/discharges/DEMO-IPID-001
+```
+
+For example, the list call returns an array like:
+
+```json
+[
+  {
+    "ipid": "DEMO-IPID-002",
+    "patientName": "Demo Patient Two",
+    "admissionDate": "2025-12-03",
+    "dischargeDate": "2025-12-05",
+    "diagnosis": "Demo diagnosis: uncomplicated viral illness",
+    "dischargeSummary": "Synthetic demonstration record. Symptoms improved with supportive care; discharged in stable condition.",
+    "medications": "Demo only: supportive care; no real prescription.",
+    "followUpInstructions": "Demo only: fictional follow-up if symptoms persist.",
+    "customFields": {},
+    "updatedAt": "..."
+  }
+]
+```
+
+An agent backend can call the deployed URL with a normal HTTP GET request;
+these read-only calls do not need a session cookie or CSRF token.
+
+Local URLs are not public internet URLs. To make the API publicly reachable,
+deploy the backend to a public HTTPS hosting service and configure durable
+storage for its SQLite database. The deployed base URL will replace
+`http://localhost:8080`; use that host's HTTPS address, not a private `10.x.x.x`
+address. The current public API is intentionally unauthenticated for synthetic
+demo data only. Do not expose real clinical data this way.
+
+### Deploy this demo to Render
+
+The repository includes a Render Blueprint and a Dockerfile that build and
+serve the frontend and backend on the same origin. This keeps the signed-in
+admin editor working without cross-origin cookie configuration. The Blueprint
+attaches a 1 GB persistent disk for SQLite; Render requires a paid web-service
+plan for persistent disks, so this setup is not a free, ephemeral deployment.
+
+1. Push the repository to GitHub.
+2. In Render, create a **Blueprint** and select this repository. Render reads
+   the root `render.yaml` and deploys the service.
+3. Enter a `SUPER_ADMIN_USERNAME` and a unique
+   `SUPER_ADMIN_PASSWORD` when prompted. Keep these private.
+4. After deployment, open the service's HTTPS URL, sign in with that
+   super-admin account, and edit the records in **Discharge API demo records**.
+5. Give your friend these URLs, replacing `<service-host>` with the HTTPS host
+   shown by Render:
+
+   ```text
+   https://<service-host>/v1/discharges?limit=25&offset=0
+   https://<service-host>/v1/discharges/DEMO-IPID-001
+   ```
+
+The Render setup publishes only the synthetic demo table through the public
+API. Do not enter real patient information.
+
 ## Where to find things
 
 - `src/main/java/.../controller`: receives authentication, platform, and hospital-admin requests.
@@ -279,7 +372,8 @@ implemented in later phases.
 - `src/main/java/.../department`: department records and database access.
 - `src/main/java/.../membership`: hospital memberships and one-time staff invitations.
 - `src/main/java/.../doctor`: doctor profiles, membership-scoped endpoints, and assignments.
-- `src/main/resources/schema.sql`: creates identity, role, hospital, branch, department, membership, invitation, and doctor tables.
+- `src/main/resources/schema.sql`: creates identity, role, hospital, branch, department, membership, invitation, doctor, and demo discharge tables.
+- `src/main/java/.../discharge`: synthetic discharge demo records and public read APIs.
 - `src/test/java/...`: checks authentication, onboarding, tenant access, invitations, and doctor profiles.
 - `postman`: ready-to-import Postman collection.
 

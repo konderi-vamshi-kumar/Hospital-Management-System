@@ -47,6 +47,18 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/assets/**",
+                                "/favicon.ico"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/v1/discharges",
+                                "/v1/discharges/*"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/signin")
                         .permitAll()
                         .anyRequest().authenticated()

@@ -12,6 +12,7 @@ import {
   updateDepartment,
   updateHospital,
 } from "../../services/platformApi.js";
+import DischargeRecordsPanel from "./DischargeRecordsPanel.jsx";
 
 function StatusBadge({ status }) {
   return (
@@ -586,6 +587,7 @@ function PlatformAdminPage({
           )}
         </div>
       </div>
+      <DischargeRecordsPanel />
     </section>
   );
 }

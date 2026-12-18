@@ -1,0 +1,8 @@
+.git
+.vscode
+**/node_modules
+Backend/target
+Backend/hospital-management.db
+Backend/.env
+Frontend/.env*
+Frontend/dist

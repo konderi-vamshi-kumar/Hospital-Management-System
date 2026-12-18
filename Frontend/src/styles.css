@@ -778,3 +778,104 @@ select:focus-visible {
     text-align: right;
   }
 }
+
+.discharge-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.discharge-panel h3,
+.discharge-records-heading {
+  margin-bottom: 0;
+}
+
+.discharge-api-path {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #f3f7f1;
+  color: #355d43;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.discharge-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+
+.discharge-form label,
+.discharge-form-actions {
+  grid-column: 1 / -1;
+}
+
+.discharge-form input:disabled {
+  color: var(--muted);
+}
+
+.discharge-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.discharge-form-actions .primary-button {
+  min-width: 150px;
+  justify-content: center;
+}
+
+.discharge-custom-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.discharge-custom-fields-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.discharge-custom-fields-header h4 {
+  margin: 0;
+  font-family: Manrope, sans-serif;
+  font-size: 13px;
+}
+
+.discharge-custom-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #edf0e9;
+  border-radius: 8px;
+}
+
+.discharge-custom-field-row label {
+  margin: 0;
+}
+
+.discharge-records-heading {
+  margin-top: 6px;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+}
+
+.discharge-record-list .resource-list-item > span:first-child {
+  line-height: 1.7;
+}
+
+@media (max-width: 560px) {
+  .discharge-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discharge-custom-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

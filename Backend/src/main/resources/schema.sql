@@ -116,3 +116,47 @@ CREATE INDEX IF NOT EXISTS idx_doctor_branch_assignments_branch
     ON doctor_branch_assignments (branch_id);
 CREATE INDEX IF NOT EXISTS idx_doctor_department_assignments_department
     ON doctor_department_assignments (department_id);
+
+CREATE TABLE IF NOT EXISTS demo_discharge_records (
+    ipid TEXT PRIMARY KEY COLLATE NOCASE,
+    patient_name TEXT NOT NULL,
+    admission_date TEXT NOT NULL,
+    discharge_date TEXT NOT NULL,
+    diagnosis TEXT NOT NULL,
+    discharge_summary TEXT NOT NULL,
+    medications TEXT NOT NULL,
+    follow_up_instructions TEXT NOT NULL,
+    custom_fields TEXT NOT NULL DEFAULT '{}',
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    CHECK (length(ipid) BETWEEN 1 AND 40),
+    CHECK (length(patient_name) BETWEEN 1 AND 120),
+    CHECK (discharge_date >= admission_date)
+);
+
+INSERT OR IGNORE INTO demo_discharge_records (
+    ipid, patient_name, admission_date, discharge_date, diagnosis,
+    discharge_summary, medications, follow_up_instructions
+) VALUES (
+    'DEMO-IPID-001',
+    'Demo Patient One',
+    '2025-11-12',
+    '2025-11-14',
+    'Demo diagnosis: mild dehydration',
+    'Synthetic demonstration record. The patient improved with oral fluids and was discharged in stable condition.',
+    'Demo only: oral rehydration solution as directed.',
+    'Demo only: schedule a fictional follow-up in one week.'
+);
+
+INSERT OR IGNORE INTO demo_discharge_records (
+    ipid, patient_name, admission_date, discharge_date, diagnosis,
+    discharge_summary, medications, follow_up_instructions
+) VALUES (
+    'DEMO-IPID-002',
+    'Demo Patient Two',
+    '2025-12-03',
+    '2025-12-05',
+    'Demo diagnosis: uncomplicated viral illness',
+    'Synthetic demonstration record. Symptoms improved with supportive care; discharged in stable condition.',
+    'Demo only: supportive care; no real prescription.',
+    'Demo only: fictional follow-up if symptoms persist.'
+);

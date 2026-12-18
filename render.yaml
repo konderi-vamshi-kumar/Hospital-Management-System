@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: hospital-management-demo
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v1/discharges
+    disk:
+      name: hospital-management-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:sqlite:/var/data/hospital-management.db
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SUPER_ADMIN_USERNAME
+        sync: false
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
